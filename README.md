@@ -1,20 +1,20 @@
 # Moteur de recherche d'information maison
 
 ## Présentation
-Ce projet academique permet de réaliser un programme Python en passant par toutes les étapes de son cycle de vie : spécifications, analyse et conception, codage, vérification et maintenance.
-Il doit montrer qu'on' est capable d’entrer dans la réalisation d’une application ambitieuse, bienstructurée et maitrisée qui pourra ensuite etre utilisée voire modifiée par d’autres.
-Le sujet du projet est constitué des TD 3 a 10, les deux derniers TDs proposant plus de libertés.
 
-Le rendu est demandé en 3 versions qui correspondent, chacune, a une évolution du projet.
-- v1 : version qui correspond aux TDs 3 a 5 (socle de base de l’application)
-- v2 : version qui correspond aux TDs 3 a 7 (avec le moteur de recherche)
-- v3 : version qui correspond aux TDs 3 a 7 + TD 8 a 10 (avec l’interface et l’extension)
+Projet académique réalisé dans le cadre des TD3 à TD10. Il consiste à concevoir
+et développer en Python un moteur de recherche d’information, de l’extraction
+des documents à la recherche par mots-clés.
+
+Le projet utilise des documents provenant de Hacker News et d’Arxiv. Il permet
+notamment de constituer un corpus, d’analyser son vocabulaire et de rechercher
+des documents à l’aide du score TF-IDF et de la similarité cosinus.
 
 ## Versions du projet
 
-- v1 : socle de base correspondant aux TD 3 à 5
-- v2 : moteur de recherche correspondant aux TD 3 à 7
-- v3 : moteur de recherche et interface correspondant aux TD 3 à 10
+- **v1 — TD3 à TD5 :** constitution et gestion du corpus — terminé.
+- **v2 — TD3 à TD7 :** analyse textuelle et moteur de recherche — terminé.
+- **v3 — TD3 à TD10 :** interface et extensions — à compléter.
 
 ## How to run 
 
