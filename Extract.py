@@ -10,6 +10,7 @@ from Document import DocumentFactory
 from datetime import datetime
 from Author import Author
 from Corpus import Corpus
+from SearchEngine import SearchEngine
 
 ### Partie 1 : chargement des données
 
@@ -310,6 +311,12 @@ print(tableau.head())
 
 
 freq = corpus.stats(10)
+
+moteur = SearchEngine(corpus)
+resultats = moteur.search("climate change", 10)
+print(resultats)
+#print(resultats["score"].is_monotonic_decreasing) # Retourne True si les scores sont triés par ordre décroissant
+#print(resultats["score"].between(0, 1).all()) # Retourne True si tous les scores sont compris entre 0 et 1
 
 # Quelques statistiques par auteur
 
