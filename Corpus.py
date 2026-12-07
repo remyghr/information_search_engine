@@ -1,6 +1,8 @@
 import pandas as pd
 from Document import DocumentFactory
 from Author import Author
+import re
+from collections import Counter
 
 class Corpus: 
     # Instance unique utilisée par le patron Singleton
@@ -11,6 +13,9 @@ class Corpus:
         self.id2doc = {}
         self.ndoc = 0
         self.naut = 0
+        self._texte_concatene = None
+        self.vocabulaire = {}
+        self.freq = pd.DataFrame(columns=["mot", "occurrences", "documents"])
 
     @classmethod
     def get_instance(cls, name="climate"):
@@ -26,6 +31,87 @@ class Corpus:
         print("Authors:")
         for author_name, author in self.authors.items():
             print(f"  {author_name}: {author.ndoc} document(s)")
+
+    # Construit et conserve une chaîne regroupant les textes du corpus
+    def _get_texte_concatene(self):
+        if self._texte_concatene is None:
+            self._texte_concatene = "\n".join(
+                str(document.text or "")
+                for document in self.id2doc.values()
+            )
+        return self._texte_concatene
+
+    # Recherche une expression dans le corpus
+    def search(self, expression):
+        texte = self._get_texte_concatene()
+        return [
+            match.group(0)
+            for match in re.finditer(expression, texte, re.IGNORECASE)
+        ]
+
+    # Affiche les occurrences avec leur contexte gauche et droit
+    def concorde(self, expression, taille_contexte):
+        if taille_contexte < 0:
+            raise ValueError("La taille du contexte doit être positive ou nulle.")
+
+        texte = self._get_texte_concatene()
+        resultats = []
+
+        for match in re.finditer(expression, texte, re.IGNORECASE):
+            debut, fin = match.span()
+            resultats.append({
+                "contexte gauche": texte[max(0, debut - taille_contexte):debut],
+                "motif trouvé": match.group(0),
+                "contexte droit": texte[fin:fin + taille_contexte],
+            })
+
+        return pd.DataFrame(
+            resultats,
+            columns=["contexte gauche", "motif trouvé", "contexte droit"],
+        )
+
+    # Affiche le vocabulaire et les n mots les plus fréquents
+    def stats(self, n=10):
+        """."""
+        if n < 0:
+            raise ValueError("n doit être positif ou nul.")
+
+        frequences = Counter()
+        frequences_documents = Counter()
+        for document in self.id2doc.values():
+            texte = str(document.text or "")
+            mots = nettoyer_texte(texte).split()
+            frequences.update(mots)
+            frequences_documents.update(set(mots))
+
+        self.vocabulaire = {
+            mot: identifiant
+            for identifiant, mot in enumerate(frequences)
+        }
+
+        lignes = [
+            {
+                "mot": mot,
+                "occurrences": nombre,
+                "documents": frequences_documents[mot],
+            }
+            for mot, nombre in frequences.items()
+        ]
+
+        self.freq = (
+            pd.DataFrame(
+                lignes,
+                columns=["mot", "occurrences", "documents"],
+            )
+            .sort_values("occurrences", ascending=False)
+            .reset_index(drop=True)
+        )
+
+        print("Nombre de mots différents :", len(self.vocabulaire))
+        print(f"Les {n} mots les plus fréquents :")
+        print(self.freq.head(n).to_string(index=False))
+
+        return self.freq
 
     # Affiche les documents dans l'ordre chronologique
     def display_by_date(self, nombre):
@@ -84,6 +170,7 @@ class Corpus:
         new_corpus = cls.get_instance(name)
         df = pd.read_csv(filename, sep="\t")
         new_corpus.id2doc = {}
+        new_corpus._texte_concatene = None
         new_corpus.authors = {}
         for _, ligne in df.iterrows():
             identifiant = int(ligne["id"])
@@ -142,3 +229,15 @@ class Corpus:
         new_corpus.naut = len(new_corpus.authors)
         print("Corpus chargé depuis", filename)
         return new_corpus
+
+# Remplace les balises HTML par des espaces
+def supprimer_balises(texte):
+    return re.sub(r"<[^>]*>", " ", texte)
+
+# Nettoie un texte pour pouvoir en compter les mots
+def nettoyer_texte(texte):
+    texte = supprimer_balises(texte).lower()
+    texte = texte.replace("\n", " ").replace("\r", " ")
+    texte = re.sub(r"[^\w\s]", " ", texte)
+    texte = re.sub(r"\d+", " ", texte)
+    return re.sub(r"\s+", " ", texte).strip()

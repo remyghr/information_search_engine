@@ -283,6 +283,7 @@ chaine = " ".join(
 corpus = Corpus.get_instance("Climate")
 
 corpus.id2doc = id2doc
+corpus._texte_concatene = None
 corpus.authors = id2aut
 corpus.ndoc = len(id2doc)
 corpus.naut = len(id2aut)
@@ -300,6 +301,15 @@ print(corpus_charge)
 corpus_charge.display()
 corpus_charge.display_by_date(10)
 corpus_charge.display_by_title(10)
+
+print(corpus.search(r"\bclimate\b"))
+print(len(corpus.search(r"\bclimate\b")))
+
+tableau = corpus.concorde(r"\bclimate\b", 30)
+print(tableau.head())
+
+
+freq = corpus.stats(10)
 
 # Quelques statistiques par auteur
 
